@@ -140,6 +140,11 @@ def run_uploaded(prompt, session_data, max_new_tokens, temperature, top_k,
 
 
 with gr.Blocks(title="MarineSparkLM") as demo:
+    dark_toggle = gr.Button("🌓 Toggle dark mode", size="sm")
+    dark_toggle.click(
+        fn=None, inputs=None, outputs=None,
+        js="() => { document.body.classList.toggle('dark'); }",
+    )
     with gr.Tabs():
         with gr.Tab("Marine corpus"):
             gr.Markdown(
