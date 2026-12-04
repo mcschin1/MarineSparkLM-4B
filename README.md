@@ -111,6 +111,25 @@ invented answer 14/14 of the time, with a 95% Wilson confidence interval of
 p-values flips one sub-result (the 30-item author-reference subset) from
 significant to not, reported rather than hidden.
 
+**Default adapter updated (dose-response abstention training):** the 14/14
+fabrication rate above motivated a follow-up experiment
+(`scripts/build_abstention_training_data.py` generates training-only
+"decline" examples for fictional entities disjoint from the probe set),
+tested at three doses against both the 16-item fabrication probe and the
+Round 2 20-item in-corpus accuracy check: no abstention data (14/14
+fabricated, 72/120 accuracy), half dose / 47 examples (11/14 fabricated,
+72/120 accuracy — no measured cost), and full dose / 93 examples, two seeds
+(6/14 and 7/14 fabricated, but 64/120 and 66/120 accuracy — a real,
+seed-independent cost). **The adapter shipped here and on Hugging Face is
+now the half-dose version**, as the only one of the three with a measured
+fabrication-rate improvement and no measured accuracy cost. The original
+pre-abstention weights are kept at
+`checkpoints/oceangpt_lora_instruct_v1_preabstention_backup/` in the dev
+checkout for reproducibility. Only the Round 2 and Round 7 checks above were
+rerun against this exact checkpoint — the paper's Rounds 1, 4, and 5 numbers
+were measured against the pre-abstention adapter and have not been
+reverified against this one.
+
 ## What's in this package
 
 ```
@@ -217,3 +236,7 @@ model = PeftModel.from_pretrained(model, "adapter/best_adapter")
   not stacked with any other adapter.
 - Not a verified source of engineering fact; treat outputs as domain-biased
   drafting assistance, not ground truth.
+- The shipped default adapter is the half-dose abstention-trained version
+  (see "Default adapter updated" above), which still fabricates on 11/14 of
+  the Round 7 probe items — abstention training reduced but did not fix the
+  underlying failure to recognise out-of-corpus questions.
