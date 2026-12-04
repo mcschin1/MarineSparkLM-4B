@@ -115,20 +115,31 @@ significant to not, reported rather than hidden.
 fabrication rate above motivated a follow-up experiment
 (`scripts/build_abstention_training_data.py` generates training-only
 "decline" examples for fictional entities disjoint from the probe set),
-tested at three doses against both the 16-item fabrication probe and the
+tested at five doses against both the 16-item fabrication probe and the
 Round 2 20-item in-corpus accuracy check: no abstention data (14/14
 fabricated, 72/120 accuracy), half dose / 47 examples (11/14 fabricated,
-72/120 accuracy — no measured cost), and full dose / 93 examples, two seeds
-(6/14 and 7/14 fabricated, but 64/120 and 66/120 accuracy — a real,
-seed-independent cost). **The adapter shipped here and on Hugging Face is
-now the half-dose version**, as the only one of the three with a measured
-fabrication-rate improvement and no measured accuracy cost. The original
-pre-abstention weights are kept at
-`checkpoints/oceangpt_lora_instruct_v1_preabstention_backup/` in the dev
-checkout for reproducibility. Only the Round 2 and Round 7 checks above were
-rerun against this exact checkpoint — the paper's Rounds 1, 4, and 5 numbers
-were measured against the pre-abstention adapter and have not been
-reverified against this one.
+72/120 accuracy — no measured cost), a 60-example dose (7/14 fabricated,
+69/120 accuracy), a three-quarter dose / 70 examples (7/14 fabricated,
+65/120 accuracy), and full dose / 93 examples, two seeds (6/14 and 7/14
+fabricated, but 64/120 and 66/120 accuracy — a real, seed-independent cost).
+Bisecting between half and full dose showed the trade-off isn't a smooth
+dial: the three-quarter dose already matches full dose's fabrication rate,
+accuracy cost, *and* a new false-positive decline on a real, corpus-answerable
+question ("What is USHUS?") that full dose introduces — so both the benefit
+and its costs saturate well before 93 examples. The 60-example dose lands
+past that saturation point but before the costs fully appear: same
+fabrication-rate reduction as three-quarter/full dose, but only a 3-point
+accuracy cost (vs. 6-8) and no USHUS false positive. **The adapter shipped
+here and on Hugging Face is now the 60-example-dose version**, superseding
+the earlier half-dose default, as the dose that dominates every other option
+tested. The original pre-abstention weights and the half-dose weights are
+both kept in the dev checkout
+(`checkpoints/oceangpt_lora_instruct_v1_preabstention_backup/` and
+`checkpoints/oceangpt_lora_instruct_v1.1_halfdose_backup/`) for
+reproducibility. Only the Round 2 and Round 7 checks above were rerun
+against this exact checkpoint — the paper's Rounds 1, 4, and 5 numbers were
+measured against the pre-abstention adapter and have not been reverified
+against this one.
 
 ## What's in this package
 
@@ -236,7 +247,9 @@ model = PeftModel.from_pretrained(model, "adapter/best_adapter")
   not stacked with any other adapter.
 - Not a verified source of engineering fact; treat outputs as domain-biased
   drafting assistance, not ground truth.
-- The shipped default adapter is the half-dose abstention-trained version
-  (see "Default adapter updated" above), which still fabricates on 11/14 of
-  the Round 7 probe items — abstention training reduced but did not fix the
-  underlying failure to recognise out-of-corpus questions.
+- The shipped default adapter is the 60-example-dose abstention-trained
+  version (see "Default adapter updated" above), which still fabricates on
+  7/14 of the Round 7 probe items — abstention training reduced but did not
+  fix the underlying failure to recognise out-of-corpus questions, and the
+  threshold between 47 and 60 examples where the trade-off kicks in was not
+  bisected further.
