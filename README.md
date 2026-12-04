@@ -158,8 +158,7 @@ eval/                      Comparison harness + results vs. base/continuation mo
                            six rounds (including two leakage-free held-out test sets,
                            a continuation-corpus overlap check, and a measured
                            fabrication rate on out-of-corpus questions)
-paper/                     Paper source and PDF, both arXiv and ICML-style versions,
-                           plus the .docx
+paper/                     Paper source and PDF, both arXiv and ICML-style versions
 requirements.txt
 ```
 
