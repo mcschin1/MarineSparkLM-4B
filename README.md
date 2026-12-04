@@ -8,13 +8,14 @@ corpus.
 **Author:** Dr Cheng Siong Chin, Faculty of Science, Agriculture and Engineering,
 Newcastle University (Singapore). Contact: cheng.chin@newcastle.ac.uk
 
-**Paper:** [MarineSparkLM-4B: A Lightweight Language Model for Marine and
-Offshore Engineering Built by Parameter-Efficient Adaptation](https://doi.org/10.48550/arXiv.2611.19151)
+**Paper (v2):** [MarineSparkLM-4B: A Lightweight Language Model for Marine and
+Offshore Engineering Topics, Built by Parameter-Efficient Adaptation](https://doi.org/10.48550/arXiv.2611.19151)
+(source and PDF also in [`paper/`](paper/) in this repo)
 
 If you use this model or code, please cite:
 ```bibtex
 @misc{chin2026marinesparklm,
-  title         = {MarineSparkLM-4B: A Lightweight Language Model for Marine and Offshore Engineering Built by Parameter-Efficient Adaptation},
+  title         = {MarineSparkLM-4B: A Lightweight Language Model for Marine and Offshore Engineering Topics, Built by Parameter-Efficient Adaptation},
   author        = {Chin, Cheng Siong},
   year          = {2026},
   eprint        = {2611.19151},
@@ -27,14 +28,14 @@ If you use this model or code, please cite:
 ## Getting the model weights
 
 This repository holds the app code, RAG index metadata, evaluation
-artifacts, and the paper — not the large binary files (adapter weights,
-dense embeddings, TF-IDF matrix, chunk text), which exceed GitHub's
-per-file size limit. Get those from one of:
+artifacts, and the paper (`paper/`) — not the large binary files (adapter
+weights, dense embeddings, TF-IDF matrix, chunk text), which exceed
+GitHub's per-file size limit. Get those from one of:
 
 - **Just the LoRA adapter** (for loading with `transformers`/`peft`
   directly from the Hub): [`mcschin75/MarineSparkLM-4Bv1`](https://huggingface.co/mcschin75/MarineSparkLM-4Bv1)
 - **The complete runnable package** (adapter + full RAG index + this
-  README + the paper), as a single archive: see the
+  README), as a single archive: see the
   [`MarineSparkLM-4Bv1` release](../../releases/tag/MarineSparkLM-4Bv1)
   on this repo and download `MarineSparkLM-4B.zip`, then extract it over
   this checkout (it fills in `adapter/best_adapter/adapter_model.safetensors`,
@@ -96,6 +97,20 @@ or dense (embedding) retrieval. Full methodology, generations, scores, and
 the paired-significance stats are in `eval/`; the full writeup is the
 paper (see Citation above).
 
+**Paper v2 additions:** a corpus-overlap check (`eval/check_corpus_overlap.py`)
+found that most held-out evaluation documents also appear in the
+continuation training corpus (19/20, 20/20, 116/120 across the three
+held-out sets), so the continuation-only adapter's own scores are not clean
+of its own training data (comparisons against the instruction adapter are
+unaffected); a 16-item out-of-corpus/unanswerable probe set
+(`eval/generate_abstention_test.py`, `eval/abstention_test_set.jsonl`) turned
+a single fabrication anecdote into a measured rate (zero abstentions in
+either condition; the instruction adapter fabricates a confident, specific,
+invented answer 14/14 of the time, with a 95% Wilson confidence interval of
+[0.785, 1.000]); and a Holm–Bonferroni correction applied to every round's
+p-values flips one sub-result (the 30-item author-reference subset) from
+significant to not, reported rather than hidden.
+
 ## What's in this package
 
 ```
@@ -110,7 +125,11 @@ adapter/best_adapter/      LoRA adapter weights (~137MB)
 rag/                       chunks.jsonl, tfidf.npz, idf.npy, vocab.json, dense_embeddings.npy
 data/qa_seed.jsonl         The 2,295 QA pairs the adapter was trained on
 eval/                      Comparison harness + results vs. base/continuation models,
-                           four rounds (including two leakage-free held-out test sets)
+                           six rounds (including two leakage-free held-out test sets,
+                           a continuation-corpus overlap check, and a measured
+                           fabrication rate on out-of-corpus questions)
+paper/                     Paper source and PDF, both arXiv and ICML-style versions,
+                           plus the .docx
 requirements.txt
 ```
 
